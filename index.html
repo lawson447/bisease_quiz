@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bisease SHS — Computing Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ===== CSS VARIABLES ===== */
+:root {
+  --bg: #0a0e1a;
+  --surface: #111827;
+  --surface2: #1a2235;
+  --border: #243049;
+  --accent: #3b82f6;
+  --accent2: #06b6d4;
+  --accent3: #8b5cf6;
+  --success: #10b981;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+  --text: #f1f5f9;
+  --text2: #94a3b8;
+  --text3: #64748b;
+  --glow: rgba(59,130,246,0.15);
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Prevent screenshots via CSS */
+body { -webkit-touch-callout: none; }
+@media print { body { display: none !important; } }
+
+/* ===== ANIMATED BG ===== */
+.bg-grid {
+  position: fixed; inset: 0; z-index: 0;
+  background-image:
+    linear-gradient(rgba(59,130,246,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(59,130,246,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+}
+.bg-orb {
+  position: fixed; border-radius: 50%; filter: blur(80px); pointer-events: none; z-index: 0;
+}
+.orb1 { width:400px; height:400px; background:rgba(59,130,246,0.08); top:-100px; right:-100px; }
+.orb2 { width:300px; height:300px; background:rgba(139,92,246,0.06); bottom:50px; left:-80px; }
+
+/* ===== SCREEN SYSTEM ===== */
+.screen { display:none; position:relative; z-index:1; min-height:100vh; }
+.screen.active { display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; }
+
+/* ===== CARDS ===== */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 40px;
+  width: 100%; max-width: 520px;
+  box-shadow: 0 24px 80px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.04);
+  animation: slideUp 0.5s ease;
+}
+@keyframes slideUp {
+  from { opacity:0; transform:translateY(24px); }
+  to { opacity:1; transform:translateY(0); }
+}
+
+/* ===== LOGO / HEADER ===== */
+.logo-badge {
+  display: inline-flex; align-items:center; gap:10px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  padding: 8px 18px; border-radius: 50px; margin-bottom: 24px;
+  font-family: 'Syne', sans-serif; font-weight:700; font-size:13px;
+  letter-spacing:0.05em; text-transform:uppercase;
+  box-shadow: 0 0 30px rgba(59,130,246,0.3);
+}
+.school-name {
+  font-family: 'Syne', sans-serif; font-size: 26px; font-weight:800;
+  background: linear-gradient(135deg, #fff 0%, var(--accent2) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  margin-bottom: 6px;
+}
+.school-sub { color: var(--text2); font-size:14px; margin-bottom:32px; }
+
+/* ===== FORM INPUTS ===== */
+.field { margin-bottom: 20px; }
+.field label {
+  display:block; font-size:12px; font-weight:600; color:var(--text2);
+  text-transform:uppercase; letter-spacing:0.08em; margin-bottom:8px;
+}
+.field input, .field select {
+  width:100%; padding:14px 18px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); color: var(--text);
+  font-family: 'DM Sans', sans-serif; font-size:15px;
+  outline:none; transition: border-color 0.2s, box-shadow 0.2s;
+  -webkit-appearance: none; appearance: none;
+}
+.field input:focus, .field select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+}
+.field select option { background: #1a2235; }
+
+/* ===== BUTTONS ===== */
+.btn {
+  width:100%; padding:16px; border:none; border-radius: var(--radius-sm);
+  font-family: 'Syne', sans-serif; font-weight:700; font-size:15px;
+  cursor:pointer; transition: all 0.25s; position:relative; overflow:hidden;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent3) 100%);
+  color:#fff;
+  box-shadow: 0 8px 30px rgba(59,130,246,0.35);
+}
+.btn-primary:hover { transform:translateY(-2px); box-shadow: 0 12px 40px rgba(59,130,246,0.45); }
+.btn-primary:active { transform:translateY(0); }
+.btn-primary:disabled { opacity:0.5; cursor:not-allowed; transform:none; }
+
+/* ===== CAMERA PANEL ===== */
+#cameraPanel {
+  position: fixed; top:16px; right:16px; z-index:999;
+  width:150px; background:var(--surface); border:2px solid var(--accent);
+  border-radius:12px; overflow:hidden; box-shadow:0 8px 30px rgba(0,0,0,0.5);
+  display:none;
+}
+#cameraPanel video { width:100%; display:block; border-radius:10px; }
+.cam-label {
+  text-align:center; font-size:10px; font-weight:700; color:var(--accent2);
+  padding:4px; letter-spacing:0.05em; text-transform:uppercase;
+  background:rgba(6,182,212,0.1);
+}
+.rec-dot {
+  display:inline-block; width:6px; height:6px; border-radius:50%;
+  background:var(--danger); margin-right:5px; animation: blink 1s infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+/* ===== QUIZ LAYOUT ===== */
+#quizScreen.active {
+  align-items: stretch; justify-content:flex-start; padding:0;
+}
+.quiz-wrap { display:flex; flex-direction:column; height:100vh; width:100%; }
+
+/* Top bar */
+.quiz-topbar {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:16px 24px; background:var(--surface);
+  border-bottom:1px solid var(--border); flex-shrink:0;
+  position:sticky; top:0; z-index:100;
+}
+.quiz-info { display:flex; flex-direction:column; }
+.quiz-title { font-family:'Syne',sans-serif; font-weight:800; font-size:16px; }
+.quiz-student { font-size:13px; color:var(--text2); }
+.quiz-meta { display:flex; align-items:center; gap:16px; }
+.progress-wrap { display:flex; align-items:center; gap:10px; }
+.progress-label { font-size:12px; color:var(--text2); white-space:nowrap; }
+.progress-bar {
+  width:120px; height:6px; background:var(--border);
+  border-radius:3px; overflow:hidden;
+}
+.progress-fill {
+  height:100%; background:linear-gradient(90deg,var(--accent),var(--accent2));
+  border-radius:3px; transition:width 0.4s ease;
+}
+
+/* Timer */
+.timer-box {
+  display:flex; align-items:center; gap:8px; padding:8px 16px;
+  background:var(--surface2); border:1px solid var(--border); border-radius:8px;
+  font-family:'Syne',sans-serif; font-weight:700; font-size:18px;
+}
+.timer-box.warning { border-color:var(--warning); color:var(--warning); animation:pulse 1s infinite; }
+.timer-box.danger { border-color:var(--danger); color:var(--danger); }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.7} }
+.timer-icon { font-size:16px; }
+
+/* Question area */
+.quiz-body {
+  flex:1; overflow-y:auto; padding:24px;
+  display:flex; flex-direction:column; align-items:center;
+}
+.question-card {
+  width:100%; max-width:740px;
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius); padding:32px; margin-bottom:20px;
+  animation: slideUp 0.35s ease;
+}
+.q-number {
+  display:inline-flex; align-items:center; justify-content:center;
+  width:36px; height:36px; border-radius:8px; font-size:13px; font-weight:700;
+  background:linear-gradient(135deg,var(--accent),var(--accent3));
+  margin-bottom:18px; flex-shrink:0;
+}
+.q-text {
+  font-size:17px; font-weight:500; line-height:1.6; margin-bottom:24px; color:var(--text);
+}
+.options-grid { display:flex; flex-direction:column; gap:12px; }
+.option-btn {
+  display:flex; align-items:center; gap:14px; padding:14px 18px;
+  background:var(--surface2); border:1.5px solid var(--border);
+  border-radius:var(--radius-sm); cursor:pointer; transition:all 0.2s;
+  text-align:left; color:var(--text); font-family:'DM Sans',sans-serif; font-size:15px;
+  -webkit-user-select: none; user-select: none;
+}
+.option-btn:hover { border-color:var(--accent); background:rgba(59,130,246,0.08); }
+.option-btn.selected {
+  border-color:var(--accent); background:rgba(59,130,246,0.15);
+  box-shadow:0 0 0 3px rgba(59,130,246,0.15);
+}
+.option-letter {
+  min-width:30px; height:30px; border-radius:6px;
+  display:flex; align-items:center; justify-content:center;
+  background:var(--border); font-weight:700; font-size:13px; font-family:'Syne',sans-serif;
+  transition:all 0.2s;
+}
+.option-btn.selected .option-letter {
+  background:var(--accent); color:#fff;
+}
+
+/* Navigation */
+.quiz-nav {
+  width:100%; max-width:740px;
+  display:flex; justify-content:space-between; align-items:center; gap:16px;
+  margin-bottom:24px;
+}
+.nav-btn {
+  padding:12px 24px; border-radius:var(--radius-sm); border:1.5px solid var(--border);
+  background:var(--surface2); color:var(--text); font-family:'Syne',sans-serif;
+  font-weight:700; font-size:14px; cursor:pointer; transition:all 0.2s;
+}
+.nav-btn:hover { border-color:var(--accent); color:var(--accent); }
+.nav-btn:disabled { opacity:0.3; cursor:not-allowed; }
+.submit-btn {
+  padding:12px 28px; border-radius:var(--radius-sm); border:none;
+  background:linear-gradient(135deg,var(--success),#059669);
+  color:#fff; font-family:'Syne',sans-serif; font-weight:700; font-size:14px;
+  cursor:pointer; transition:all 0.2s;
+  box-shadow:0 4px 20px rgba(16,185,129,0.3);
+}
+.submit-btn:hover { transform:translateY(-1px); box-shadow:0 8px 28px rgba(16,185,129,0.4); }
+
+/* Q dot nav */
+.q-dots {
+  width:100%; max-width:740px;
+  display:flex; flex-wrap:wrap; gap:6px; margin-bottom:20px;
+}
+.q-dot {
+  width:28px; height:28px; border-radius:6px; border:1.5px solid var(--border);
+  background:var(--surface2); font-size:11px; font-weight:700; font-family:'Syne',sans-serif;
+  cursor:pointer; transition:all 0.15s; display:flex; align-items:center; justify-content:center;
+  color:var(--text3);
+}
+.q-dot.answered { background:rgba(59,130,246,0.2); border-color:var(--accent); color:var(--accent); }
+.q-dot.current { background:var(--accent); border-color:var(--accent); color:#fff; }
+
+/* ===== RESULT SCREEN ===== */
+.result-card { max-width:580px; text-align:center; }
+.score-ring {
+  width:160px; height:160px; border-radius:50%; margin:0 auto 28px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  position:relative;
+}
+.score-ring svg { position:absolute; top:0; left:0; transform:rotate(-90deg); }
+.score-num {
+  font-family:'Syne',sans-serif; font-size:42px; font-weight:800;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.score-label { font-size:13px; color:var(--text2); font-weight:600; }
+.result-name { font-family:'Syne',sans-serif; font-size:22px; font-weight:800; margin-bottom:6px; }
+.result-grade {
+  display:inline-block; padding:6px 20px; border-radius:50px;
+  font-family:'Syne',sans-serif; font-weight:700; font-size:14px; margin-bottom:24px;
+}
+.grade-A { background:rgba(16,185,129,0.15); color:var(--success); border:1px solid var(--success); }
+.grade-B { background:rgba(59,130,246,0.15); color:var(--accent); border:1px solid var(--accent); }
+.grade-C { background:rgba(245,158,11,0.15); color:var(--warning); border:1px solid var(--warning); }
+.grade-F { background:rgba(239,68,68,0.15); color:var(--danger); border:1px solid var(--danger); }
+.result-stats {
+  display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-bottom:28px;
+}
+.stat-box {
+  background:var(--surface2); border:1px solid var(--border);
+  border-radius:12px; padding:16px 10px; text-align:center;
+}
+.stat-val { font-family:'Syne',sans-serif; font-size:22px; font-weight:800; }
+.stat-lbl { font-size:11px; color:var(--text2); text-transform:uppercase; letter-spacing:0.06em; margin-top:4px; }
+
+/* ===== CLOSED / BLOCKED SCREENS ===== */
+.info-icon { font-size:56px; margin-bottom:16px; }
+.info-title { font-family:'Syne',sans-serif; font-size:24px; font-weight:800; margin-bottom:10px; }
+.info-sub { color:var(--text2); line-height:1.6; font-size:15px; }
+
+/* ===== LOADING ===== */
+.loading-overlay {
+  position:fixed; inset:0; z-index:9999;
+  background:var(--bg); display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:20px;
+}
+.spinner {
+  width:50px; height:50px; border-radius:50%;
+  border:3px solid var(--border);
+  border-top-color:var(--accent);
+  animation:spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform:rotate(360deg); } }
+.loading-text { color:var(--text2); font-size:14px; font-weight:500; }
+
+/* ===== MODAL ===== */
+.modal-overlay {
+  display:none; position:fixed; inset:0; z-index:9000;
+  background:rgba(0,0,0,0.7); backdrop-filter:blur(6px);
+  align-items:center; justify-content:center; padding:24px;
+}
+.modal-overlay.show { display:flex; }
+.modal-box {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius); padding:36px; max-width:440px; width:100%;
+  text-align:center; animation:slideUp 0.3s ease;
+}
+.modal-title { font-family:'Syne',sans-serif; font-size:20px; font-weight:800; margin-bottom:12px; }
+.modal-text { color:var(--text2); font-size:15px; line-height:1.6; margin-bottom:28px; }
+.modal-btns { display:flex; gap:12px; }
+.btn-cancel {
+  flex:1; padding:13px; border-radius:var(--radius-sm);
+  border:1.5px solid var(--border); background:transparent;
+  color:var(--text2); font-family:'Syne',sans-serif; font-weight:700; font-size:14px;
+  cursor:pointer;
+}
+.btn-confirm {
+  flex:1; padding:13px; border-radius:var(--radius-sm); border:none;
+  background:var(--danger); color:#fff;
+  font-family:'Syne',sans-serif; font-weight:700; font-size:14px; cursor:pointer;
+}
+
+/* ===== TOAST ===== */
+.toast {
+  position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(80px);
+  background:var(--surface); border:1px solid var(--border); border-radius:50px;
+  padding:12px 24px; font-size:14px; font-weight:600;
+  transition:transform 0.3s ease; z-index:9999; white-space:nowrap;
+  box-shadow:0 8px 30px rgba(0,0,0,0.4);
+}
+.toast.show { transform:translateX(-50%) translateY(0); }
+.toast.success { border-color:var(--success); color:var(--success); }
+.toast.error { border-color:var(--danger); color:var(--danger); }
+.toast.info { border-color:var(--accent); color:var(--accent); }
+
+/* ===== REVIEW TABLE ===== */
+.review-scroll { max-height:300px; overflow-y:auto; margin-bottom:20px; }
+.review-item {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:10px 14px; border-bottom:1px solid var(--border); font-size:14px;
+}
+.review-item:last-child { border-bottom:none; }
+.review-q { color:var(--text2); font-weight:500; }
+.r-correct { color:var(--success); font-weight:700; }
+.r-wrong { color:var(--danger); font-weight:700; }
+.r-skip { color:var(--text3); font-weight:700; }
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width:6px; }
+::-webkit-scrollbar-track { background:var(--bg); }
+::-webkit-scrollbar-thumb { background:var(--border); border-radius:3px; }
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:600px){
+  .card { padding:28px 22px; }
+  .quiz-topbar { flex-wrap:wrap; gap:10px; padding:12px 16px; }
+  .progress-wrap { display:none; }
+  .q-text { font-size:15px; }
+  .option-btn { font-size:14px; padding:12px 14px; }
+  .result-stats { grid-template-columns:1fr 1fr; }
+  #cameraPanel { width:110px; top:8px; right:8px; }
+  .quiz-body { padding:16px; }
+  .question-card { padding:22px; }
+  .timer-box { font-size:16px; padding:7px 12px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Background decorations -->
+<div class="bg-grid"></div>
+<div class="bg-orb orb1"></div>
+<div class="bg-orb orb2"></div>
+
+<!-- Camera Panel -->
+<div id="cameraPanel">
+  <div class="cam-label"><span class="rec-dot"></span>REC</div>
+  <video id="camVideo" autoplay muted playsinline></video>
+</div>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <div class="loading-text">Connecting to portal…</div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Submit Confirm Modal -->
+<div class="modal-overlay" id="submitModal">
+  <div class="modal-box">
+    <div style="font-size:42px;margin-bottom:12px;">📋</div>
+    <div class="modal-title">Submit Quiz?</div>
+    <div class="modal-text" id="submitModalText">Are you sure you want to submit your answers? This action cannot be undone.</div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal()">Go Back</button>
+      <button class="btn-confirm" onclick="finalSubmit()">Submit Now</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SCREEN: CLOSED ===== -->
+<div class="screen" id="closedScreen">
+  <div class="card" style="text-align:center; max-width:480px;">
+    <div class="info-icon">🔒</div>
+    <div class="info-title">Quiz Portal Closed</div>
+    <div class="info-sub" id="closedMsg">The quiz portal is not currently open. Please check with your teacher for the scheduled time.</div>
+    <div style="margin-top:24px; padding:16px; background:var(--surface2); border-radius:10px; border:1px solid var(--border);">
+      <div style="font-size:12px; color:var(--text3); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:6px;">Current Time</div>
+      <div id="currentTimeClosed" style="font-family:'Syne',sans-serif; font-size:18px; font-weight:700; color:var(--accent2);"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SCREEN: LOGIN ===== -->
+<div class="screen" id="loginScreen">
+  <div class="card">
+    <div style="text-align:center; margin-bottom:8px;">
+      <div class="logo-badge">🎓 Bisease SHS</div>
+    </div>
+    <div class="school-name" style="text-align:center;">Computing Quiz</div>
+    <div class="school-sub" style="text-align:center;">Enter your details to begin</div>
+
+    <!-- Camera permission notice -->
+    <div style="background:rgba(59,130,246,0.08); border:1px solid rgba(59,130,246,0.25); border-radius:10px; padding:12px 14px; margin-bottom:24px; font-size:13px; color:var(--text2); line-height:1.5;">
+      📷 <strong style="color:var(--accent);">Camera Required:</strong> This exam requires your camera to be active throughout the session for integrity monitoring.
+    </div>
+
+    <div class="field">
+      <label>Full Name</label>
+      <input type="text" id="studentName" placeholder="Enter your full name" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="field">
+      <label>Class</label>
+      <select id="studentClass">
+        <option value="">-- Select Your Class --</option>
+        <option>Form 1A</option>
+        <option>Form 1B</option>
+        <option>Form 1S</option>
+        <option>Form 2A</option>
+        <option>Form 2B</option>
+        <option>Form 2S</option>
+        <option>Form 3A</option>
+        <option>Form 3B</option>
+        <option>Form 3S</option>
+      </select>
+    </div>
+
+    <div style="font-size:12px; color:var(--text3); margin-bottom:20px; line-height:1.6; padding:12px 14px; background:var(--surface2); border-radius:8px; border:1px solid var(--border);">
+      ⚠️ <strong style="color:var(--warning);">Rules:</strong> One attempt only · No tab switching · Camera monitoring · No screenshots · Auto-submits when time expires
+    </div>
+
+    <button class="btn btn-primary" id="startBtn" onclick="startQuiz()">
+      Start Exam →
+    </button>
+    <div style="text-align:center; margin-top:14px; font-size:12px; color:var(--text3);" id="timeRemaining"></div>
+  </div>
+</div>
+
+<!-- ===== SCREEN: ALREADY ATTEMPTED ===== -->
+<div class="screen" id="attemptedScreen">
+  <div class="card" style="text-align:center;">
+    <div class="info-icon">🚫</div>
+    <div class="info-title">Already Submitted</div>
+    <div class="info-sub">You have already completed this quiz. Only one attempt is allowed per student.</div>
+  </div>
+</div>
+
+<!-- ===== SCREEN: QUIZ ===== -->
+<div class="screen" id="quizScreen">
+  <div class="quiz-wrap">
+
+    <!-- Top Bar -->
+    <div class="quiz-topbar">
+      <div class="quiz-info">
+        <div class="quiz-title">Computing Quiz</div>
+        <div class="quiz-student" id="barStudent">—</div>
+      </div>
+      <div class="quiz-meta">
+        <div class="progress-wrap">
+          <div class="progress-label" id="progressLabel">0/70</div>
+          <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+        </div>
+        <div class="timer-box" id="timerBox">
+          <span class="timer-icon">⏱</span>
+          <span id="timerDisplay">00:00</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="quiz-body" id="quizBody">
+
+      <!-- Q Dots -->
+      <div class="q-dots" id="qDots"></div>
+
+      <!-- Question -->
+      <div class="question-card" id="questionCard">
+        <div class="q-number" id="qNum">1</div>
+        <div class="q-text" id="qText"></div>
+        <div class="options-grid" id="optionsGrid"></div>
+      </div>
+
+      <!-- Navigation -->
+      <div class="quiz-nav">
+        <button class="nav-btn" id="prevBtn" onclick="navigate(-1)">← Prev</button>
+        <button class="nav-btn" id="nextBtn" onclick="navigate(1)">Next →</button>
+        <button class="submit-btn" id="submitFinalBtn" onclick="showSubmitModal()">✔ Submit Quiz</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ===== SCREEN: RESULT ===== -->
+<div class="screen" id="resultScreen">
+  <div class="card result-card">
+    <div class="logo-badge" style="margin-bottom:20px;">🎓 Bisease SHS</div>
+
+    <div class="score-ring" id="scoreRing">
+      <svg width="160" height="160" viewBox="0 0 160 160">
+        <circle cx="80" cy="80" r="68" fill="none" stroke="#243049" stroke-width="10"/>
+        <circle cx="80" cy="80" r="68" fill="none" stroke="url(#scoreGrad)"
+          stroke-width="10" stroke-linecap="round"
+          stroke-dasharray="427" stroke-dashoffset="427" id="scoreCircle"/>
+        <defs>
+          <linearGradient id="scoreGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#3b82f6"/>
+            <stop offset="100%" stop-color="#06b6d4"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <div class="score-num" id="scoreNum">0%</div>
+      <div class="score-label">SCORE</div>
+    </div>
+
+    <div class="result-name" id="resultName"></div>
+    <div class="result-grade" id="resultGrade"></div>
+
+    <div class="result-stats">
+      <div class="stat-box">
+        <div class="stat-val" id="statCorrect" style="color:var(--success)">0</div>
+        <div class="stat-lbl">Correct</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="statWrong" style="color:var(--danger)">0</div>
+        <div class="stat-lbl">Wrong</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="statSkipped" style="color:var(--text3)">0</div>
+        <div class="stat-lbl">Skipped</div>
+      </div>
+    </div>
+
+    <div style="background:var(--surface2); border:1px solid var(--border); border-radius:12px; overflow:hidden; margin-bottom:20px;">
+      <div style="padding:12px 16px; border-bottom:1px solid var(--border); font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--text3);">Answer Review</div>
+      <div class="review-scroll" id="reviewList"></div>
+    </div>
+
+    <div style="font-size:13px; color:var(--text3); text-align:center; line-height:1.6;">
+      ✅ Your results have been recorded.<br>Your teacher will review your performance.
+    </div>
+  </div>
+</div>
+
+<script>
+// ======================================================
+// CONFIGURATION — Update these values
+// ======================================================
+const CONFIG = {
+  // ↓↓ REPLACE WITH YOUR GOOGLE APPS SCRIPT WEB APP URL ↓↓
+  GOOGLE_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbz2zwROdfNliDosW1anWYzi-X-A_2fGKNZ354dkDm1lZnYq7XegtkB9X3v3VGi_8VFF/exec",
+
+  // Default quiz duration in minutes (overridden by Google Sheet)
+  DEFAULT_DURATION_MINUTES: 60,
+
+  // Total questions to show (random selection from pool)
+  QUESTIONS_TO_SHOW: 70,
+
+  // School name
+  SCHOOL: "Bisease SHS"
+};
+
+// ======================================================
+// QUESTION BANK
+// ======================================================
+const QUESTION_BANK = [
+  { q:"Which built-in Python method returns the number of times a specific value appears in an array?", opts:["find()","search()","count()","index()"], ans:"C" },
+  { q:"Which operation is used to add a new element to the top of a stack?", opts:["Pop","Insert","Push","Append"], ans:"C" },
+  { q:"An array scores = [45, 78, 62, 90, 55] exists. Which line correctly updates the third element to 70?", opts:["scores[2] = 70","scores[3] = 70","scores(2) = 70","scores[2] == 70"], ans:"A" },
+  { q:"In a linked list, what does the pointer of the last node contain?", opts:["The address of the first node","A null value","The address of the head","The total number of nodes"], ans:"B" },
+  { q:"A stack is a data structure that implements movement of data in which format?", opts:["First In First Out","Last In First Out","Random Access","Sequential Access"], ans:"B" },
+  { q:"Which correctly copies an array called original into a new array called backup?", opts:["backup = original","backup = original.copy()","backup = copy(original)","backup == original.copy()"], ans:"B" },
+  { q:"A programmer is designing a system to reverse a sequence of characters entered by a user. Which data structure is most suitable?", opts:["Queue","Graph","Stack","Binary tree"], ans:"C" },
+  { q:"What is the entry point into a linked list called?", opts:["Tail","Pointer","Head","Node"], ans:"C" },
+  { q:"After running a = [1, 2, 3] then b = a.copy() then a.clear(), what will print(b) output?", opts:["[]","[1, 2, 3]","None","An error"], ans:"B" },
+  { q:"What occurs when more elements are pushed onto a stack than it can hold?", opts:["Stack Underflow","Stack Reset","Stack Overflow","Stack Flush"], ans:"C" },
+  { q:"What does the input() function do in Python?", opts:["Outputs a value to the screen","Receives data entered by the user","Stores a value permanently in the program","Checks whether a variable has been assigned"], ans:"B" },
+  { q:"Which of the following best describes the advantage of a linked list over an array?", opts:["A linked list allows direct access to any element using an index","A linked list uses less memory than an array in all cases","A linked list can grow and shrink dynamically during execution","A linked list is faster to search than an array"], ans:"C" },
+  { q:"A transport authority wants to model all bus routes connecting towns in the Greater Accra Region, where some towns are connected by multiple routes. Which data structure is most appropriate?", opts:["Queue — because buses follow a FIFO order","Stack — because buses return to their starting point","Graph — because it supports multiple connections (edges) between nodes (towns)","Binary tree — because it organises towns in a hierarchical structure"], ans:"C" },
+  { q:"When deleting a node from a linked list, what must be updated?", opts:["The data field of the deleted node","The pointer of the node before the deleted node","The head of the list only","The null pointer at the end of the list"], ans:"B" },
+  { q:"A student pushes the values 5, 10, 15 onto a stack in that order. Which value will be popped first?", opts:["5","10","15","All values are popped at the same time"], ans:"C" },
+  { q:"Which application best demonstrates the use of a doubly linked list?", opts:["Reversing a list of numbers","The Back and Forward buttons in a web browser","Managing a stack of plates","Storing a fixed set of student scores"], ans:"B" },
+  { q:"What happens to the memory used by a deleted node in a linked list?", opts:["It is permanently lost","It is marked as free space","It is transferred to the head node","It is stored in the stack pointer"], ans:"B" },
+  { q:"What file extension is used when saving a Python program?", opts:[".java",".txt",".py",".doc"], ans:"C" },
+  { q:"A learner writes: name = input(\"Enter your name:\") What data type will the variable name store?", opts:["Integer","Float","Boolean","String"], ans:"D" },
+  { q:"A developer is building a GPS navigation app that needs to store and manage a list of locations and allow users to move forward and backward through routes. Which data structure is most appropriate?", opts:["Stack","1D Array","Doubly linked list","Singly linked list"], ans:"C" },
+  { q:"What is the term for adding an element to a queue?", opts:["Push","Pop","Enqueue","Dequeue"], ans:"C" },
+  { q:"Which pointer is used to remove an element from a queue?", opts:["Rear pointer","End pointer","Head/Front pointer","Tail pointer"], ans:"C" },
+  { q:"Which pointer is used to add an element to a queue?", opts:["Head pointer","Front pointer","Rear/End pointer","Top pointer"], ans:"C" },
+  { q:"A graph data structure consists of which two components?", opts:["Arrays and pointers","Nodes (vertices) and edges","Stacks and queues","Rows and columns"], ans:"B" },
+  { q:"Which of the following is a non-linear data structure?", opts:["Array","Stack","Queue","Graph"], ans:"D" },
+  { q:"A queue can be implemented using which of the following?", opts:["An array only","A linked list only","Both an array and a linked list","A binary tree only"], ans:"C" },
+  { q:"A printer receives three print jobs in this order: Report, Invoice, Letter. Using the FIFO principle, which document will be printed first?", opts:["Letter","Invoice","Report","All at the same time"], ans:"C" },
+  { q:"The following elements are enqueued in this order: 10, 20, 30, 40. Which element will be dequeued first?", opts:["40","30","20","10"], ans:"D" },
+  { q:"After enqueuing A, B, C into a queue and then performing one dequeue operation, which element is now at the front of the queue?", opts:["A","B","C","The queue is empty"], ans:"B" },
+  { q:"A computer's operating system uses a queue to manage which of the following?", opts:["Storing permanent files","Managing CPU processes and resources","Displaying graphics on screen","Encrypting user passwords"], ans:"B" },
+  { q:"Which data structure would best model the relationship between users on a social media platform like Facebook?", opts:["Stack","Queue","Graph","1D Array"], ans:"C" },
+  { q:"Which Python data structure is used to implement arrays?", opts:["Dictionary","Tuple","List","Set"], ans:"C" },
+  { q:"Which of the following is a key advantage of a queue data structure?", opts:["It allows random access to any element","It preserves the order of elements (FIFO)","It uses less memory than all other structures","It allows elements to be added and removed from the same end"], ans:"B" },
+  { q:"A hospital emergency system needs to process patient requests in the exact order they were received. Which data structure is most appropriate and why?", opts:["Stack — because it processes the most recent request first","Queue — because it processes requests in the order they were received (FIFO)","Graph — because it models relationships between patients","Binary tree — because it organizes patients hierarchically"], ans:"B" },
+  { q:"A developer needs to store a music playlist where the user can play the previous song or the next song. Which data structure is most appropriate?", opts:["Queue","Stack","Doubly linked list","Binary tree"], ans:"C" },
+  { q:"A developer writes the following line of code: prnt(\"Hello World\"). What type of error is this?", opts:["Logic error","Run-time error","Syntax error","Execution error"], ans:"C" },
+  { q:"In a doubly linked list, how many pointers does each node contain (excluding data)?", opts:["1","2","3","4"], ans:"B" },
+  { q:"Which data structure would be most efficient for implementing a function call stack in a programming language runtime?", opts:["Queue","Stack","Circular Linked List","Priority Queue"], ans:"B" },
+  { q:"An array is best described as:", opts:["A variable that holds a single value","A collection of elements of the same data type stored in contiguous memory","A function that sorts data","A loop structure used in programming"], ans:"B" },
+  { q:"Given the array scores = [55, 72, 88, 60, 91], what is the index of the value 88?", opts:["1","2","3","4"], ans:"B" },
+  { q:"A program is being developed to calculate a student's grade based on their score. Which of the following would be classified as normal test data if valid scores are between 0 and 100?", opts:["-5","150","\"Excellent\"","72"], ans:"D" },
+  { q:"A 2D array can be described as:", opts:["A list of items arranged in a single row","A table-like structure with rows and columns","A stack of queues","A linked list with two pointers"], ans:"B" },
+  { q:"Consider the Python list: fruits = ['mango', 'pawpaw', 'orange', 'guava']. What does fruits[1] return?", opts:["'mango'","'pawpaw'","'orange'","'guava'"], ans:"B" },
+  { q:"A 3×3 grid is stored as matrix = [[1,2,3],[4,5,6],[7,8,9]]. What is the value of matrix[2][1]?", opts:["7","8","6","5"], ans:"B" },
+  { q:"Akosua writes x = int(3.9) in Python. What value is stored in x?", opts:["4","3","3.9","Error"], ans:"B" },
+  { q:"In the list marks = [70, 55, 88, 92, 60], which expression correctly accesses the last element?", opts:["marks[5]","marks[4]","marks[-2]","marks[0]"], ans:"B" },
+  { q:"A cashier at a supermarket in Accra serves customers in the order they arrive. Which data structure best models this situation?", opts:["Stack","Tree","Queue","Graph"], ans:"C" },
+  { q:"Esi runs this code: result = str(45) + '5'. What is the output?", opts:["50","'455'","455","Error"], ans:"B" },
+  { q:"What symbol is used in Python to write a comment in a program?", opts:["//","**","#","@@"], ans:"C" },
+  { q:"A programmer needs to store a list of student names that will frequently have names added and removed. Which type of data structure is most appropriate?", opts:["Static data structure","Non-linear data structure","Dynamic data structure","Primitive data structure"], ans:"C" },
+  { q:"Two arrays — names and ages — are used together so that names[3] and ages[3] refer to the same person. What is this arrangement called?", opts:["A two-dimensional array","A parallel array","A nested array","A linked array"], ans:"B" },
+  { q:"Which of the following is an advantage of arrays?", opts:["Arrays can store elements of different data types","Arrays can grow in size automatically when new elements are added","Arrays allocate memory in a contiguous block, minimizing memory overhead","Arrays allow efficient insertion of elements at any position"], ans:"C" },
+  { q:"Which of the following is NOT a valid Python variable name?", opts:["_score","total_marks","2ndPlace","studentAge2"], ans:"C" },
+  { q:"What Python function is used to check the data type of a variable?", opts:["check()","datatype()","type()","typeof()"], ans:"C" },
+  { q:"Which line of Python code correctly stores the string \"Accra\" in a variable called city?", opts:["city == \"Accra\"","city = \"Accra\"","city : \"Accra\"","string city = \"Accra\""], ans:"B" },
+  { q:"A student writes x = int(43.5). What will be the value stored in x?", opts:["43.5","44","43","\"43.5\""], ans:"C" },
+  { q:"Which of the following is the first stage of the Program Development Cycle?", opts:["Design","Testing","Analysis","Implementation"], ans:"C" },
+  { q:"At which stage of the SDLC is an algorithm created?", opts:["Analysis","Testing","Maintenance","Design"], ans:"D" },
+  { q:"What type of error occurs when a command word is misspelled in code?", opts:["Logic error","Run-time error","Syntax error","Execution error"], ans:"C" },
+  { q:"Which of the following is an example of exceptional test data for a program that accepts pupil test scores between 0 and 100?", opts:["50","75","100","-10"], ans:"D" },
+  { q:"Which of the following design methodologies uses shapes and arrows to represent an algorithm?", opts:["Pseudocode","Wireframe","Flowchart","Functional requirements table"], ans:"C" },
+  { q:"Which of the following is the correct flowchart symbol for a decision?", opts:["Rectangle","Parallelogram","Diamond","Oval"], ans:"C" },
+  { q:"Where are a program's variables stored while the program is running?", opts:["On the hard drive","In the CPU","In RAM","On the monitor"], ans:"C" },
+  { q:"A flowchart step 'Process: C = A + B' should use which symbol?", opts:["Diamond","Parallelogram","Rectangle","Oval"], ans:"C" },
+  { q:"What symbol is used as the assignment operator in Python?", opts:["==","=>","=",":="], ans:"C" },
+  { q:"A student writes: score=85; if score>=80: print('Grade A') elif score>=60: print('Grade B') else: print('Grade C'). What is printed?", opts:["Grade C","Grade B","Grade A","Nothing is printed"], ans:"C" },
+  { q:"A school records marks in a 2D array: marks=[[10,55,90],[50,60,75],[95,75,55]]. What does marks[1][2] return?", opts:["50","60","75","95"], ans:"C" },
+  { q:"Which of the following is a data type in Python?", opts:["Array","Stack","Integer","Queue"], ans:"C" },
+  { q:"Which built-in Python function returns the number of elements in an array?", opts:["size()","count()","length()","len()"], ans:"D" },
+  { q:"A program accepts pupil ages 5–18. A tester enters 'twenty' to test invalid input. This is an example of what type of test data?", opts:["Normal test data","Boundary test data","Exceptional test data","Erroneous test data"], ans:"C" }
+];
+
+// ======================================================
+// STATE
+// ======================================================
+let state = {
+  student: { name:"", class:"" },
+  questions: [],    // shuffled subset
+  answers: {},      // qIndex -> option letter
+  currentQ: 0,
+  timer: null,
+  timeLeft: 0,
+  submitted: false,
+  startTime: null,
+  portalSettings: null,
+  mediaRecorder: null,
+  recordedChunks: [],
+  cameraStream: null,
+  recordingFinished: false
+};
+
+// Attempt storage key
+function attemptKey(name, cls) {
+  return `bshs_quiz_attempt_${name.trim().toLowerCase()}_${cls}`;
+}
+
+// ======================================================
+// UTILITIES
+// ======================================================
+function shuffle(arr) {
+  const a = [...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function showToast(msg, type='info', dur=3000) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast ${type} show`;
+  setTimeout(()=>{ t.className='toast'; }, dur);
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function closeModal() { document.getElementById('submitModal').classList.remove('show'); }
+
+// ======================================================
+// PORTAL STATUS CHECK
+// ======================================================
+async function checkPortalStatus() {
+  document.getElementById('loadingOverlay').style.display = 'flex';
+
+  try {
+    const res = await fetch(`${CONFIG.GOOGLE_SCRIPT_URL}?action=getSettings`, { mode:'cors' });
+    const data = await res.json();
+    state.portalSettings = data;
+  } catch(e) {
+    // If script not configured, use defaults (open portal)
+    state.portalSettings = { isOpen: true, duration: CONFIG.DEFAULT_DURATION_MINUTES, message: "" };
+  }
+
+  document.getElementById('loadingOverlay').style.display = 'none';
+
+  if(!state.portalSettings.isOpen) {
+    document.getElementById('closedMsg').textContent =
+      state.portalSettings.message || "The quiz portal is currently closed. Please wait for your teacher to open it.";
+    showScreen('closedScreen');
+    updateClosedClock();
+  } else {
+    showScreen('loginScreen');
+    const d = state.portalSettings.duration || CONFIG.DEFAULT_DURATION_MINUTES;
+    const h = Math.floor(d/60), m = d%60;
+    document.getElementById('timeRemaining').textContent =
+      `⏱ Time allowed: ${h > 0 ? h+'h ' : ''}${m}min`;
+  }
+}
+
+function updateClosedClock() {
+  const el = document.getElementById('currentTimeClosed');
+  if(!el) return;
+  const now = new Date();
+  el.textContent = now.toLocaleString('en-GH', { dateStyle:'full', timeStyle:'short' });
+  setTimeout(updateClosedClock, 30000);
+}
+
+// ======================================================
+// CAMERA & RECORDING
+// ======================================================
+async function startCamera() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+    state.cameraStream = stream;
+    const vid = document.getElementById('camVideo');
+    vid.srcObject = stream;
+    document.getElementById('cameraPanel').style.display = 'block';
+
+    // Record 5 minutes
+    const chunks = [];
+    const mr = new MediaRecorder(stream, { mimeType: 'video/webm;codecs=vp8' });
+    mr.ondataavailable = e => { if(e.data.size>0) chunks.push(e.data); };
+    mr.onstop = () => {
+      const blob = new Blob(chunks, { type:'video/webm' });
+      state.recordedBlob = blob;
+      state.recordingFinished = true;
+    };
+    mr.start();
+    state.mediaRecorder = mr;
+
+    // Stop recording after 5 minutes
+    setTimeout(() => {
+      if(mr.state !== 'inactive') mr.stop();
+    }, 5 * 60 * 1000);
+
+    return true;
+  } catch(e) {
+    showToast('⚠️ Camera access required for this exam', 'error', 5000);
+    return false;
+  }
+}
+
+function stopCamera() {
+  if(state.mediaRecorder && state.mediaRecorder.state !== 'inactive') {
+    state.mediaRecorder.stop();
+  }
+  if(state.cameraStream) {
+    state.cameraStream.getTracks().forEach(t => t.stop());
+  }
+  document.getElementById('cameraPanel').style.display = 'none';
+}
+
+// ======================================================
+// TAB SWITCH DETECTION
+// ======================================================
+let tabSwitchCount = 0;
+document.addEventListener('visibilitychange', () => {
+  if(document.hidden && state.submitted === false && document.getElementById('quizScreen').classList.contains('active')) {
+    tabSwitchCount++;
+    if(tabSwitchCount === 1) showToast('⚠️ Tab switch detected! Auto-submit on next switch.', 'error', 5000);
+    if(tabSwitchCount >= 2) {
+      showToast('🚨 Multiple tab switches detected. Submitting quiz...', 'error', 3000);
+      setTimeout(() => finalSubmit(), 2000);
+    }
+  }
+});
+
+window.addEventListener('blur', () => {
+  if(!state.submitted && document.getElementById('quizScreen').classList.contains('active')) {
+    showToast('⚠️ Please stay on this tab during the exam.', 'error', 3000);
+  }
+});
+
+// ======================================================
+// SCREENSHOT PREVENTION
+// ======================================================
+document.addEventListener('keydown', (e) => {
+  // Block PrintScreen, F12, common shortcuts
+  if(e.key === 'PrintScreen' || (e.ctrlKey && e.shiftKey && e.key==='S') ||
+     (e.metaKey && e.shiftKey) || (e.ctrlKey && e.key==='p')) {
+    e.preventDefault();
+    showToast('⛔ Screenshots are not allowed during the exam.', 'error', 3000);
+  }
+  // Block F12 / DevTools
+  if(e.key === 'F12' || (e.ctrlKey && e.shiftKey && e.key==='I') ||
+     (e.ctrlKey && e.shiftKey && e.key==='J') || (e.ctrlKey && e.key==='U')) {
+    e.preventDefault();
+  }
+});
+
+document.addEventListener('contextmenu', e => e.preventDefault());
+
+// ======================================================
+// START QUIZ
+// ======================================================
+async function startQuiz() {
+  const name = document.getElementById('studentName').value.trim();
+  const cls = document.getElementById('studentClass').value;
+
+  if(!name) { showToast('Please enter your full name', 'error'); return; }
+  if(!cls)  { showToast('Please select your class', 'error'); return; }
+
+  // Check attempt
+  const key = attemptKey(name, cls);
+  if(localStorage.getItem(key)) {
+    showScreen('attemptedScreen');
+    return;
+  }
+
+  document.getElementById('startBtn').disabled = true;
+  document.getElementById('startBtn').textContent = 'Starting…';
+
+  // Request camera
+  const camOk = await startCamera();
+  if(!camOk) {
+    document.getElementById('startBtn').disabled = false;
+    document.getElementById('startBtn').textContent = 'Start Exam →';
+    return;
+  }
+
+  state.student = { name, class: cls };
+  state.submitted = false;
+
+  // Shuffle questions and pick subset
+  const pool = shuffle(QUESTION_BANK);
+  const count = Math.min(CONFIG.QUESTIONS_TO_SHOW, pool.length);
+  state.questions = pool.slice(0, count).map(q => ({
+    ...q,
+    shuffledOpts: shuffle(q.opts.map((o, i) => ({ text:o, orig:['A','B','C','D'][i] })))
+  }));
+
+  state.answers = {};
+  state.currentQ = 0;
+  state.startTime = new Date();
+
+  // Timer
+  const dur = (state.portalSettings?.duration || CONFIG.DEFAULT_DURATION_MINUTES) * 60;
+  state.timeLeft = dur;
+
+  // Build quiz UI
+  buildQuizUI();
+  showScreen('quizScreen');
+  document.getElementById('barStudent').textContent = `${name} · ${cls}`;
+
+  startTimer();
+  renderQuestion();
+}
+
+// ======================================================
+// BUILD Q DOTS
+// ======================================================
+function buildQuizUI() {
+  const dots = document.getElementById('qDots');
+  dots.innerHTML = '';
+  state.questions.forEach((_, i) => {
+    const d = document.createElement('button');
+    d.className = 'q-dot';
+    d.id = `dot_${i}`;
+    d.textContent = i+1;
+    d.onclick = () => goTo(i);
+    dots.appendChild(d);
+  });
+}
+
+// ======================================================
+// TIMER
+// ======================================================
+function startTimer() {
+  state.timer = setInterval(() => {
+    state.timeLeft--;
+    updateTimerDisplay();
+    if(state.timeLeft <= 0) {
+      clearInterval(state.timer);
+      showToast('⏰ Time is up! Auto-submitting…', 'error', 3000);
+      setTimeout(() => finalSubmit(), 2500);
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(state.timeLeft/60).toString().padStart(2,'0');
+  const s = (state.timeLeft%60).toString().padStart(2,'0');
+  const el = document.getElementById('timerDisplay');
+  const box = document.getElementById('timerBox');
+  el.textContent = `${m}:${s}`;
+  if(state.timeLeft <= 60) box.className='timer-box danger';
+  else if(state.timeLeft <= 300) box.className='timer-box warning';
+  else box.className='timer-box';
+}
+
+// ======================================================
+// RENDER QUESTION
+// ======================================================
+function renderQuestion() {
+  const total = state.questions.length;
+  const i = state.currentQ;
+  const q = state.questions[i];
+
+  document.getElementById('qNum').textContent = i+1;
+  document.getElementById('qText').textContent = q.q;
+
+  // Options
+  const grid = document.getElementById('optionsGrid');
+  grid.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.shuffledOpts.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn' + (state.answers[i]===letters[idx] ? ' selected' : '');
+    btn.innerHTML = `<span class="option-letter">${letters[idx]}</span><span>${opt.text}</span>`;
+    btn.onclick = () => selectAnswer(i, letters[idx]);
+    grid.appendChild(btn);
+  });
+
+  // Progress
+  const answered = Object.keys(state.answers).length;
+  document.getElementById('progressLabel').textContent = `${answered}/${total}`;
+  const pct = (answered/total)*100;
+  document.getElementById('progressFill').style.width = pct+'%';
+
+  // Dots
+  document.querySelectorAll('.q-dot').forEach((d,idx)=>{
+    d.className = 'q-dot' + (idx===i?' current':'') + (state.answers[idx]!==undefined&&idx!==i?' answered':'');
+  });
+
+  // Nav buttons
+  document.getElementById('prevBtn').disabled = i===0;
+  document.getElementById('nextBtn').disabled = i===total-1;
+
+  // Show submit button only on last question or when all answered
+  document.getElementById('submitFinalBtn').style.display = 'inline-block';
+
+  // Scroll to top of question
+  document.getElementById('quizBody').scrollTop = 0;
+}
+
+function selectAnswer(qIdx, letter) {
+  state.answers[qIdx] = letter;
+  renderQuestion();
+}
+
+function navigate(dir) {
+  const next = state.currentQ + dir;
+  if(next >= 0 && next < state.questions.length) {
+    state.currentQ = next;
+    renderQuestion();
+  }
+}
+
+function goTo(i) {
+  state.currentQ = i;
+  renderQuestion();
+}
+
+// ======================================================
+// SUBMIT FLOW
+// ======================================================
+function showSubmitModal() {
+  const total = state.questions.length;
+  const answered = Object.keys(state.answers).length;
+  const unanswered = total - answered;
+  let txt = 'Are you sure you want to submit your answers? This action cannot be undone.';
+  if(unanswered > 0) txt = `⚠️ You have ${unanswered} unanswered question${unanswered>1?'s':''}. Are you sure you want to submit?`;
+  document.getElementById('submitModalText').textContent = txt;
+  document.getElementById('submitModal').classList.add('show');
+}
+
+async function finalSubmit() {
+  if(state.submitted) return;
+  state.submitted = true;
+  closeModal();
+  clearInterval(state.timer);
+  stopCamera();
+
+  // Mark attempt
+  const key = attemptKey(state.student.name, state.student.class);
+  localStorage.setItem(key, new Date().toISOString());
+
+  // Grade
+  const total = state.questions.length;
+  let correct = 0, wrong = 0, skipped = 0;
+  const detailRows = [];
+
+  state.questions.forEach((q, i) => {
+    const studentAns = state.answers[i];
+    // Find correct letter in shuffled options
+    const correctOpt = q.shuffledOpts.find(o => o.orig === q.ans);
+    const correctLetter = ['A','B','C','D'][q.shuffledOpts.indexOf(correctOpt)];
+
+    if(!studentAns) { skipped++; detailRows.push({ q:q.q, status:'skip', ans:'—', correct:correctLetter }); }
+    else if(studentAns === correctLetter) { correct++; detailRows.push({ q:q.q, status:'correct', ans:studentAns, correct:correctLetter }); }
+    else { wrong++; detailRows.push({ q:q.q, status:'wrong', ans:studentAns, correct:correctLetter }); }
+  });
+
+  const score = Math.round((correct/total)*100);
+  const endTime = new Date();
+  const timeTaken = Math.round((endTime - state.startTime)/1000);
+
+  let grade = '', gradeClass = '';
+  if(score>=80){grade='Grade A';gradeClass='grade-A';}
+  else if(score>=70){grade='Grade B';gradeClass='grade-B';}
+  else if(score>=60){grade='Grade C';gradeClass='grade-C';}
+  else if(score>=50){grade='Grade D';gradeClass='grade-C';}
+  else {grade='Grade F';gradeClass='grade-F';}
+
+  // Submit to Google Sheet
+  submitToSheet({
+    name: state.student.name,
+    class: state.student.class,
+    score, correct, wrong, skipped, total,
+    grade,
+    timeTaken,
+    startTime: state.startTime.toISOString(),
+    endTime: endTime.toISOString(),
+    answers: JSON.stringify(state.answers),
+    timestamp: endTime.toLocaleString('en-GH')
+  });
+
+  // Show results
+  showResults({ score, correct, wrong, skipped, total, grade, gradeClass, detailRows });
+}
+
+// ======================================================
+// RESULTS DISPLAY
+// ======================================================
+function showResults({ score, correct, wrong, skipped, total, grade, gradeClass, detailRows }) {
+  showScreen('resultScreen');
+
+  document.getElementById('resultName').textContent = `${state.student.name} · ${state.student.class}`;
+  document.getElementById('scoreNum').textContent = `${score}%`;
+  document.getElementById('statCorrect').textContent = correct;
+  document.getElementById('statWrong').textContent = wrong;
+  document.getElementById('statSkipped').textContent = skipped;
+
+  const gEl = document.getElementById('resultGrade');
+  gEl.textContent = grade;
+  gEl.className = `result-grade ${gradeClass}`;
+
+  // Animate ring
+  const circ = document.getElementById('scoreCircle');
+  const circumference = 427;
+  const offset = circumference - (score/100)*circumference;
+  setTimeout(()=>{ circ.style.transition='stroke-dashoffset 1.2s ease'; circ.style.strokeDashoffset = offset; }, 200);
+
+  // Review list
+  const list = document.getElementById('reviewList');
+  list.innerHTML = '';
+  detailRows.forEach((r, i) => {
+    const div = document.createElement('div');
+    div.className = 'review-item';
+    const short = r.q.length > 60 ? r.q.substring(0,60)+'…' : r.q;
+    const statusEl = r.status==='correct'
+      ? `<span class="r-correct">✓ ${r.ans}</span>`
+      : r.status==='wrong'
+      ? `<span class="r-wrong">✗ ${r.ans}</span>`
+      : `<span class="r-skip">— Skip</span>`;
+    div.innerHTML = `<span class="review-q">${i+1}. ${short}</span>${statusEl}`;
+    list.appendChild(div);
+  });
+}
+
+// ======================================================
+// GOOGLE SHEETS SUBMISSION
+// ======================================================
+async function submitToSheet(data) {
+  if(CONFIG.GOOGLE_SCRIPT_URL.includes('YOUR_SCRIPT_ID_HERE')) {
+    console.log('Google Script URL not configured. Data:', data);
+    return;
+  }
+  try {
+    const params = new URLSearchParams({ action:'submit', ...data });
+    await fetch(`${CONFIG.GOOGLE_SCRIPT_URL}?${params}`, { mode:'no-cors' });
+  } catch(e) {
+    console.error('Sheet submission error:', e);
+  }
+}
+
+// ======================================================
+// INIT
+// ======================================================
+window.addEventListener('load', () => {
+  // Start portal status check
+  setTimeout(checkPortalStatus, 800);
+
+  // Update closed clock every 30s
+  setInterval(() => {
+    const el = document.getElementById('currentTimeClosed');
+    if(el && document.getElementById('closedScreen').classList.contains('active')) {
+      el.textContent = new Date().toLocaleString('en-GH', { dateStyle:'full', timeStyle:'short' });
+    }
+  }, 30000);
+});
+</script>
+</body>
+</html>
